@@ -27,7 +27,7 @@ public class TextTransformerController {
 
     @GetMapping(value = "/{text}", produces = MediaType.APPLICATION_JSON_VALUE)
     public String get(@PathVariable String text,
-                      @RequestParam(value = "transforms", defaultValue = "upper,escape") String[] transforms) {
+                      @RequestParam(value = "transforms", defaultValue = "upper") String[] transforms) {
         return applyTransforms(text, transforms);
     }
 
@@ -37,7 +37,11 @@ public class TextTransformerController {
     }
 
     private String applyTransforms(String text, String[] transforms) {
-        return new TextTransformer(transforms).transform(text);
+        try {
+            return new TextTransformer(transforms).transform(text);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        }
     }
 
     public static class TransformRequest {
