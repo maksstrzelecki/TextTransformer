@@ -12,8 +12,9 @@
     </parent>
 
     <groupId>pl.put.poznan</groupId>
-    <artifactId>io-project-architecture</artifactId>
+    <artifactId>text-transformer</artifactId>
     <version>0.1</version>
+    <name>TextTransformer</name>
 
 	<properties>
         <java.version>11</java.version>
