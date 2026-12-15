@@ -1,5 +1,6 @@
 package pl.put.poznan.transformer.logic;
 
+import pl.put.poznan.transformer.logic.decorators.InverseDecorator;
 import pl.put.poznan.transformer.logic.decorators.UpperDecorator;
 
 /** Wykonuje transformacje w kolejności podanej przez użytkownika. */
@@ -15,7 +16,9 @@ public final class TextTransformer implements Transformer {
     public TextTransformer(String[] transforms) {
         Transformer current = new BaseTransformer();
         for (String name : transforms) {
-            if ("upper".equals(name)) {
+            if ("inverse".equals(name)) {
+                current = new InverseDecorator(current);
+            } else if ("upper".equals(name)) {
                 current = new UpperDecorator(current);
             } else {
                 throw new IllegalArgumentException("Unknown transformation: " + name);
