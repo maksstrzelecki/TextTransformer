@@ -5,15 +5,34 @@ import org.slf4j.LoggerFactory;
 import pl.put.poznan.transformer.logic.Transformer;
 import pl.put.poznan.transformer.logic.TransformerDecorator;
 
+/**
+ * Dekorator rozwijający wybrane skróty do ich pełnych form.
+ * Obsługuje małe litery, wielką pierwszą literę oraz
+ * skróty zapisane w całości wielkimi literami.
+ */
 public final class ExpandDecorator extends TransformerDecorator {
 
+    /**
+     * Logger wykorzystywany podczas rozwijania skrótów.
+     */
     private static final Logger LOGGER =
             LoggerFactory.getLogger(ExpandDecorator.class);
 
+    /**
+     * Tworzy dekorator rozwijający skróty.
+     *
+     * @param wrapped transformacja opakowana przez dekorator
+     */
     public ExpandDecorator(Transformer wrapped) {
         super(wrapped);
     }
 
+    /**
+     * Zamienia wybrane skróty na ich pełne formy.
+     *
+     * @param text tekst do przekształcenia
+     * @return tekst zawierający rozwinięte skróty
+     */
     @Override
     protected String apply(String text) {
         LOGGER.info("Expanding shortcuts");
