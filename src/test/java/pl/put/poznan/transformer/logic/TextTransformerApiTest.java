@@ -17,7 +17,39 @@ class TextTransformerApiTest {
     void defaultsToUppercase() throws Exception {
         api.perform(get("/hello"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("HELLO"));
+                .andExpect(jsonPath("$.text").value("HELLO"));
+    }
+
+    @Test
+    void getByQueryDefaultsToUppercase() throws Exception {
+        api.perform(get("/transform").param("text", "Hello world"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.text").value("HELLO WORLD"));
+    }
+
+    @Test
+    void postWithTextInPathAppliesUpper() throws Exception {
+        api.perform(post("/Hello")
+                .contentType("application/json")
+                .content("[\"upper\"]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.text").value("HELLO"));
+    }
+
+    @Test
+    void rejectsBlankOperation() throws Exception {
+        api.perform(post("/Hello")
+                .contentType("application/json")
+                .content("[\"  \"]"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsMissingTransforms() throws Exception {
+        api.perform(post("/transform")
+                .contentType("application/json")
+                .content("{\"text\":\"Hello\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
