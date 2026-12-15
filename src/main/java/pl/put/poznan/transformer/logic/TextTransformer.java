@@ -1,18 +1,31 @@
 package pl.put.poznan.transformer.logic;
 
-/**
- * This is just an example to show that the logic should be outside the REST service.
- */
-public class TextTransformer {
+import pl.put.poznan.transformer.logic.decorators.UpperDecorator;
 
-    private final String[] transforms;
+/** Wykonuje transformacje w kolejności podanej przez użytkownika. */
+public final class TextTransformer implements Transformer {
+    private final Transformer chain;
 
-    public TextTransformer(String[] transforms){
-        this.transforms = transforms;
+    /**
+     * Buduje łańcuch dekoratorów. Pusta tablica pozostawia tekst bez zmian.
+     *
+     * @param transforms nazwy transformacji w kolejności wykonania
+     * @throws IllegalArgumentException gdy nazwa jest nieznana lub ma wartość {@code null}
+     */
+    public TextTransformer(String[] transforms) {
+        Transformer current = new BaseTransformer();
+        for (String name : transforms) {
+            if ("upper".equals(name)) {
+                current = new UpperDecorator(current);
+            } else {
+                throw new IllegalArgumentException("Unknown transformation: " + name);
+            }
+        }
+        chain = current;
     }
 
-    public String transform(String text){
-        // of course, normally it would do something based on the transforms
-        return text.toUpperCase();
+    @Override
+    public String transform(String text) {
+        return chain.transform(text);
     }
 }

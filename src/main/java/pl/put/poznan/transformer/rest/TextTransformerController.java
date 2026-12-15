@@ -18,7 +18,7 @@ import java.util.Map;
 @RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 public class TextTransformerController {
 
-    private static final String DEFAULT_TRANSFORMS = "upper,escape";
+    private static final String DEFAULT_TRANSFORMS = "upper";
 
     @GetMapping("/transform")
     public Map<String, String> getByQuery(@RequestParam("text") String text,
@@ -51,7 +51,11 @@ public class TextTransformerController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Transformation name is required");
             }
         }
-        return Map.of("text", new TextTransformer(transforms).transform(text));
+        try {
+            return Map.of("text", new TextTransformer(transforms).transform(text));
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        }
     }
 
     public static class TransformRequest {
