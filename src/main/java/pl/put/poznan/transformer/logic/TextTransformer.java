@@ -16,10 +16,10 @@ public final class TextTransformer implements Transformer {
     public TextTransformer(String[] transforms) {
         Transformer current = new BaseTransformer();
         for (String name : transforms) {
-            if ("inverse".equals(name)) {
-                current = new InverseDecorator(current);
-            } else if ("upper".equals(name)) {
+            if ("upper".equals(name)) {
                 current = new UpperDecorator(current);
+            } else if ("inverse".equals(name)) {
+                current = new InverseDecorator(current);
             } else {
                 throw new IllegalArgumentException("Unknown transformation: " + name);
             }
