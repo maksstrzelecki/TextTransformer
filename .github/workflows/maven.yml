@@ -1,0 +1,75 @@
+name: Maven verification
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - run: mvn --batch-mode --no-transfer-progress clean verify
+
+  notify:
+    needs: verify
+    # Push do otwartego PR uruchamia dwa buildy. Mail wysyłamy tylko raz.
+    if: failure() && needs.verify.result == 'failure' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Powiadom zespół o błędzie
+        shell: python
+        env:
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          TEAM_EMAILS: ${{ secrets.TEAM_EMAILS }}
+        run: |
+          import os
+          import smtplib
+          import ssl
+          from email.message import EmailMessage
+
+          sender = os.environ["SMTP_USERNAME"].strip()
+          password = os.environ["SMTP_PASSWORD"].replace(" ", "")
+          recipients = [email.strip() for email in os.environ["TEAM_EMAILS"].split(",") if email.strip()]
+
+          if not sender or not password:
+              raise SystemExit("Sprawdź SMTP_USERNAME i SMTP_PASSWORD.")
+
+          if not recipients:
+              raise SystemExit("Brak adresów w TEAM_EMAILS.")
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          branch = os.environ["GITHUB_REF_NAME"]
+          commit = os.environ["GITHUB_SHA"][:7]
+          url = f"{os.environ['GITHUB_SERVER_URL']}/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+
+          message = EmailMessage()
+          message["From"] = sender
+          message["To"] = "undisclosed-recipients:;"
+          message["Subject"] = f"[{repo}] Błąd budowania projektu – {branch}"
+          message.set_content(
+              f"Budowanie projektu nie powiodło się.\n"
+              f"Gałąź: {branch}\nCommit: {commit}\n"
+              f"Szczegóły błędu: {url}\n"
+          )
+
+          try:
+              with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=30) as smtp:
+                  smtp.login(sender, password)
+                  refused = smtp.send_message(message, from_addr=sender, to_addrs=recipients)
+                  if refused:
+                      raise SystemExit("Serwer odrzucił część adresów odbiorców.")
+          except OSError:
+              raise SystemExit("Błąd SMTP. Sprawdź połączenie, dane Gmaila i adresy odbiorców.")
