@@ -1,18 +1,39 @@
 package pl.put.poznan.transformer.logic;
 
-/**
- * This is just an example to show that the logic should be outside the REST service.
- */
-public class TextTransformer {
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
-    private final String[] transforms;
+@FunctionalInterface
+public interface TextTransformer {
+    String transform(String text, String[] transforms);
 
-    public TextTransformer(String[] transforms){
-        this.transforms = transforms;
+    static TextTransformer sequential(Map<String, UnaryOperator<String>> operations) {
+        Map<String, UnaryOperator<String>> registry = Map.copyOf(operations);
+        return (text, transforms) -> {
+            for (String name : transforms) {
+                String key = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+                UnaryOperator<String> operation = registry.get(key);
+                if (operation == null) {
+                    throw new IllegalArgumentException("Unknown transformation: " + name);
+                }
+                text = operation.apply(text);
+            }
+            return text;
+        };
     }
 
-    public String transform(String text){
-        // of course, normally it would do something based on the transforms
-        return text.toUpperCase();
+    static TextTransformer standard() {
+        Pattern wordStart = Pattern.compile("(?<![\\p{L}\\p{M}])\\p{L}");
+        Pattern repetitions = Pattern.compile("(?U)\\b(\\w+)\\b(?:\\s+\\1\\b)+");
+
+        return sequential(Map.of(
+                "upper", text -> text.toUpperCase(Locale.ROOT),
+                "lower", text -> text.toLowerCase(Locale.ROOT),
+                "capitalize", text -> wordStart.matcher(text)
+                        .replaceAll(match -> match.group().toUpperCase(Locale.ROOT)),
+                "remove-duplicates", text -> repetitions.matcher(text).replaceAll("$1")
+        ));
     }
 }
