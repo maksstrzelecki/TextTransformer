@@ -26,7 +26,7 @@ public class TextTransformerController {
         return applyTransforms(text, transforms);
     }
 
-    @GetMapping("/{text}")
+    @GetMapping("/{text:.+}")
     public Map<String, String> get(@PathVariable String text,
             @RequestParam(value = "transforms", defaultValue = DEFAULT_TRANSFORMS) String[] transforms) {
         return applyTransforms(text, transforms);
@@ -51,7 +51,11 @@ public class TextTransformerController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Transformation name is required");
             }
         }
-        return Map.of("text", new TextTransformer(transforms).transform(text));
+        try {
+            return Map.of("text", new TextTransformer(transforms).transform(text));
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
+        }
     }
 
     public static class TransformRequest {
