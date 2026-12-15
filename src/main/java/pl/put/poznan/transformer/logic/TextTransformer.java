@@ -1,5 +1,6 @@
 package pl.put.poznan.transformer.logic;
 
+import pl.put.poznan.transformer.logic.decorators.ExpandDecorator;
 import pl.put.poznan.transformer.logic.decorators.ShortenDecorator;
 import pl.put.poznan.transformer.logic.decorators.UpperDecorator;
 
@@ -20,6 +21,8 @@ public final class TextTransformer implements Transformer {
                 current = new UpperDecorator(current);
             } else if ("shorten".equals(name)) {
                 current = new ShortenDecorator(current);
+            } else if ("expand".equals(name)) {
+                current = new ExpandDecorator(current);
             } else {
                 throw new IllegalArgumentException("Unknown transformation: " + name);
             }
