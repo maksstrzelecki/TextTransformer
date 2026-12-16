@@ -64,6 +64,17 @@ class TextTransformerApiTest {
     }
 
     @Test
+    void postAppliesInverse() throws Exception {
+        String json = "{\"text\":\"MirEk\",\"transforms\":[\"inverse\"]}";
+
+        api.perform(post("/transform")
+                .contentType("application/json")
+                .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.text").value("KerIm"));
+    }
+
+    @Test
     void rejectsUnknownOperation() throws Exception {
         api.perform(get("/abc").param("transforms", "unknown"))
                 .andExpect(status().isBadRequest());
