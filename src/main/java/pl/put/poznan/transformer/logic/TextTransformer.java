@@ -1,5 +1,9 @@
 package pl.put.poznan.transformer.logic;
 
+import pl.put.poznan.transformer.logic.decorators.UpperDecorator;
+import pl.put.poznan.transformer.logic.decorators.LowerDecorator;
+import pl.put.poznan.transformer.logic.decorators.RemoveDuplicatesDecorator;
+import pl.put.poznan.transformer.logic.decorators.CapitalizeDecorator;
 import pl.put.poznan.transformer.logic.decorators.InverseDecorator;
 import pl.put.poznan.transformer.logic.decorators.ExpandDecorator;
 import pl.put.poznan.transformer.logic.decorators.ShortenDecorator;
@@ -20,12 +24,18 @@ public final class TextTransformer implements Transformer {
         for (String name : transforms) {
             if ("upper".equals(name)) {
                 current = new UpperDecorator(current);
+            } else if ("lower".equals(name)) {
+                current = new LowerDecorator(current);
+            } else if ("capitalize".equals(name)) {
+                current = new CapitalizeDecorator(current);
             } else if ("inverse".equals(name)) {
                 current = new InverseDecorator(current);
             } else if ("shorten".equals(name)) {
                 current = new ShortenDecorator(current);
             } else if ("expand".equals(name)) {
                 current = new ExpandDecorator(current);
+            } else if ("dedup".equals(name)) {
+                current = new RemoveDuplicatesDecorator(current);
             } else {
                 throw new IllegalArgumentException("Unknown transformation: " + name);
             }
