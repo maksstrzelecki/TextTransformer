@@ -26,6 +26,13 @@ jobs:
           path: target/text-transformer-0.1.jar
           if-no-files-found: error
 
+      - name: Upload Javadoc
+        uses: actions/upload-artifact@v7
+        with:
+          name: text-transformer-javadoc
+          path: target/site/apidocs/
+          if-no-files-found: error
+  
   notify:
     needs: verify
     if: failure()
